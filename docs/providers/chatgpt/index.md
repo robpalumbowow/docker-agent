@@ -37,6 +37,17 @@ resulting OAuth credential in the Docker Agent config directory
 token is refreshed automatically; you only need to sign in again if the
 refresh token is revoked.
 
+You can also sign in or re-authenticate during a local TUI session with
+`/login` (or `/login chatgpt`). Browser launch (`o`) is optional; you can copy
+the authorization URL (`c`), toggle a borderless plain-text copy view (`p`,
+which also opens automatically if local clipboard copy fails), or press `Esc`
+to cancel without changing existing credentials. Replacement credentials take
+effect on the next ChatGPT request unless overridden by `CHATGPT_OAUTH_TOKEN`
+or a model's `token_key`. SSH and sandboxed sessions require `localhost:1455`
+forwarded from the browser's host; `/login` is unavailable on `--remote` server
+sessions, during `--record`/cassette replay, and in the lean TUI. To sign out,
+remove `~/.config/cagent/chatgpt-auth.json`.
+
 Related commands:
 
 ```bash
@@ -128,11 +139,11 @@ Image input support does not enable image generation or editing.
 
 ## Setting the Token Explicitly
 
-`CHATGPT_OAUTH_TOKEN` can also be set like any other credential (shell
-environment, `--env-from-file`, ...). An explicitly set value takes
-precedence over the stored sign-in. This is useful for short-lived CI runs
-with a pre-minted access token, but note that such a token expires and is not
-refreshed.
+`CHATGPT_OAUTH_TOKEN` (or a model's configured `token_key`) can also be set
+like any other credential (shell environment, `--env-from-file`, ...). An
+explicitly set value takes precedence over the stored sign-in. This is useful
+for short-lived CI runs with a pre-minted access token, but note that such a
+token expires and is not refreshed.
 
 ## ChatGPT Subscription vs. OpenAI API Key
 

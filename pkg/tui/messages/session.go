@@ -99,6 +99,10 @@ type (
 	// AskSideQuestionMsg opens the /btw dialog for an isolated, non-persisted question.
 	AskSideQuestionMsg struct{ Question string }
 
+	// OpenLoginDialogMsg opens the provider-aware /login dialog. Provider is
+	// optional; when non-empty it targets that provider directly.
+	OpenLoginDialogMsg struct{ Provider string }
+
 	// StreamCancelledMsg notifies components that the stream has been cancelled.
 	StreamCancelledMsg struct{ ShowMessage bool }
 

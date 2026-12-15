@@ -131,6 +131,14 @@ func Load() (*Credentials, error) {
 	return load()
 }
 
+// LoadSnapshot reads the last atomically persisted credentials file without
+// acquiring storeMu. Because save writes via atomic temp-file + rename, this
+// always observes either the previous or newly committed file and never blocks
+// interactive UI paths behind an in-flight network token refresh.
+func LoadSnapshot() (*Credentials, error) {
+	return load()
+}
+
 func load() (*Credentials, error) {
 	path, ok := credentialsPath()
 	if !ok {

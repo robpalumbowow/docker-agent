@@ -1842,6 +1842,20 @@ func (a *App) SupportsModelSwitching() bool {
 	return a.runtime.SupportsModelSwitching()
 }
 
+type remoteRuntimeMarker interface {
+	IsRemoteRuntime() bool
+}
+
+// IsRemoteRuntime reports whether this App is backed by a remote runtime whose
+// model calls and credentials live on a remote server rather than the local host.
+func (a *App) IsRemoteRuntime() bool {
+	if a == nil || a.runtime == nil {
+		return false
+	}
+	r, ok := a.runtime.(remoteRuntimeMarker)
+	return ok && r.IsRemoteRuntime()
+}
+
 // ShouldExitAfterFirstResponse returns true if the app is configured to exit
 // after the first assistant response completes.
 func (a *App) ShouldExitAfterFirstResponse() bool {

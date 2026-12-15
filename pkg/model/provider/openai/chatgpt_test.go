@@ -354,3 +354,40 @@ func TestChatGPTImageInputFromOpenAICatalog(t *testing.T) {
 		})
 	}
 }
+
+func TestChatGPTReLoginTakesEffectOnNextRequest(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "chatgpt-auth.json")
+	restore := chatgpt.SetCredentialsPathForTests(path)
+	defer restore()
+
+	token1 := chatgptTestToken(t, "acc_first")
+	creds1 := fmt.Sprintf(`{"access_token":%q,"expires_at":%q}`, token1, time.Now().Add(time.Hour).Format(time.RFC3339))
+	require.NoError(t, os.WriteFile(path, []byte(creds1), 0o600))
+
+	server, captured := startFakeCodexBackend(t)
+
+	cfg := &latest.ModelConfig{
+		Provider: "chatgpt",
+		Model:    "gpt-5.2",
+		BaseURL:  server.URL,
+	}
+	env := environment.NewChain(environment.NewChatGPTLoginProvider())
+	client, err := NewClient(t.Context(), cfg, env)
+	require.NoError(t, err)
+
+	drainChatStream(t, client, []chat.Message{{Role: chat.MessageRoleUser, Content: "first"}})
+	got1 := captured()
+	assert.Equal(t, "Bearer "+token1, got1.header.Get("Authorization"))
+	assert.Equal(t, "acc_first", got1.header.Get("chatgpt-account-id"))
+
+	// Simulate mid-session /login replacing the stored credentials file.
+	token2 := chatgptTestToken(t, "acc_second")
+	creds2 := fmt.Sprintf(`{"access_token":%q,"expires_at":%q}`, token2, time.Now().Add(time.Hour).Format(time.RFC3339))
+	require.NoError(t, os.WriteFile(path, []byte(creds2), 0o600))
+
+	// Existing client picks up the replacement credentials on the next request.
+	drainChatStream(t, client, []chat.Message{{Role: chat.MessageRoleUser, Content: "second"}})
+	got2 := captured()
+	assert.Equal(t, "Bearer "+token2, got2.header.Get("Authorization"))
+	assert.Equal(t, "acc_second", got2.header.Get("chatgpt-account-id"))
+}

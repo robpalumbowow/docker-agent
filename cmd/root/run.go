@@ -637,6 +637,9 @@ func (f *runExecFlags) runOrExec(ctx context.Context, out *cli.Printer, args []s
 	if f.sessionID != "" {
 		tuiOptions = append(tuiOptions, tui.WithExplicitSession())
 	}
+	if cassettePath != "" || f.fakeResponses != "" {
+		tuiOptions = append(tuiOptions, tui.WithCassetteMode())
+	}
 	if resume := programResumeFromContext(ctx); resume != nil && !f.lean && cassettePath == "" && f.fakeResponses == "" {
 		if err := resume.openStore(); err == nil {
 			defer resume.closeStore()
