@@ -190,7 +190,6 @@ func (d *semanticVectorDB) SearchSimilarVectors(ctx context.Context, queryEmbedd
 		similarity := database.CosineSimilarity(queryEmbedding, embedding)
 		results = append(results, VectorSearchResultData{
 			Document:       doc,
-			Embedding:      embedding,
 			EmbeddingInput: embeddingInput.String,
 			Similarity:     similarity,
 		})

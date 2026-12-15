@@ -183,7 +183,6 @@ func (d *chunkedVectorDB) SearchSimilarVectors(ctx context.Context, queryEmbeddi
 		similarity := database.CosineSimilarity(queryEmbedding, embedding)
 		results = append(results, VectorSearchResultData{
 			Document:   doc,
-			Embedding:  embedding,
 			Similarity: similarity,
 		})
 	}
