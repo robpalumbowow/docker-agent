@@ -260,11 +260,6 @@ func (d *semanticVectorDB) GetAllFileMetadata(ctx context.Context) ([]database.F
 	return metadata, rows.Err()
 }
 
-func (d *semanticVectorDB) DeleteFileMetadata(ctx context.Context, sourcePath string) error {
-	_, err := d.db.ExecContext(ctx, fmt.Sprintf("DELETE FROM %s WHERE source_path = ?", d.filesTable), sourcePath)
-	return err
-}
-
 func (d *semanticVectorDB) Close() error {
 	return sqliteutil.CheckpointAndClose(d.ctx(), d.db)
 }
